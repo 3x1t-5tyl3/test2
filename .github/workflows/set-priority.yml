@@ -24,10 +24,11 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
           NUMBER: ${{ github.event.issue.number }}
-          PRIORITY: ${{ fromJSON(steps.parse.outputs.json).priority }}
+          FORM_JSON: ${{ steps.parse.outputs.json }}
         run: |
           set -euo pipefail
-          if [[ -z "$PRIORITY" || "$PRIORITY" == "null" ]]; then
+          PRIORITY="$(jq -r '.priority // empty' <<< "$FORM_JSON")"
+          if [[ -z "$PRIORITY" ]]; then
             echo "No priority selected, skipping."
             exit 0
           fi
