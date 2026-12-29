@@ -52,4 +52,5 @@ jobs:
           printf '{"issue_field_values":[{"field_id":%s,"value":"%s"}]}' \
             "$FIELD_ID" "$PRIORITY" \
             | gh api -X POST "repos/$OWNER/$REPO/issues/$NUMBER/issue-field-values" \
+              -H "Content-Type: application/json" \
               --input -
