@@ -1,0 +1,51 @@
+name: Set Priority issue field from form
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  set-priority:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Parse issue form
+        id: parse
+        uses: issue-ops/parser@v5
+        with:
+          body: ${{ github.event.issue.body }}
+          issue-form-template: bug_report.yml
+
+      - name: Set Priority field
+        env:
+          GH_TOKEN: ${{ secrets.ISSUE_FIELDS_TOKEN || secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          NUMBER: ${{ github.event.issue.number }}
+          PRIORITY: ${{ fromJSON(steps.parse.outputs.json).priority }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PRIORITY" || "$PRIORITY" == "null" ]]; then
+            echo "No priority selected, skipping."
+            exit 0
+          fi
+
+          # Look up the field ID. Org repos use the org endpoint;
+          # personal repos use the user endpoint.
+          FIELD_ID="$(gh api "orgs/$OWNER/issue-fields" \
+            --jq '.[] | select(.name=="Priority") | .id' 2>/dev/null || true)"
+          if [[ -z "$FIELD_ID" ]]; then
+            FIELD_ID="$(gh api "users/$OWNER/issue-fields" \
+              --jq '.[] | select(.name=="Priority") | .id' 2>/dev/null || true)"
+          fi
+          if [[ -z "$FIELD_ID" ]]; then
+            echo "Could not find a 'Priority' issue field for $OWNER." >&2
+            exit 1
+          fi
+
+          printf '{"issue_field_values":[{"field_id":%s,"value":"%s"}]}' \
+            "$FIELD_ID" "$PRIORITY" \
+            | gh api -X POST "repos/$OWNER/$REPO/issues/$NUMBER/issue-field-values" \
+              --input -
