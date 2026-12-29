@@ -1,87 +1,34 @@
-name: Bug Report
-description: When a feature is not behaving as expected.
-type: Bug
-
+name: Bug report
+description: Report something that is broken
+labels: ["bug"]
 body:
   - type: textarea
-    id: Describe
+    id: description
     attributes:
-      label: Describe the bug
-      description: A clear and concise description of what the bug is.
+      label: Description
+      description: What happened, and what did you expect to happen?
     validations:
       required: true
+
   - type: textarea
-    id: reproduction
+    id: steps
     attributes:
-      label: Steps to Reproduce
-      description: Steps to replicate the issue. Provide specific details, screenshots, videos or links to demonstrate the problem.
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to...
+        2. Click on...
     validations:
       required: true
-  - type: textarea
-    id: expected-behavior
-    attributes:
-      label: Expected Behavior
-      description: What did you expect to happen?
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: LumoraVR Version
-      placeholder: e.g., Lumora v20xx.xx.xx.x
-    validations:
-      required: true
+
   - type: dropdown
-    id: application-type
+    id: priority
     attributes:
-      label: Application Type
-      description: Select the context this bug appears on.
+      label: Priority
+      description: How urgent is this for you? Maintainers may adjust it during triage.
       options:
-        - "Main Application"
-        - "Debug Window"
-        - "Other"
+        - Low
+        - Medium
+        - High
+        - Urgent
     validations:
       required: true
-  - type: dropdown
-    id: labels
-    attributes:
-      label: Github Labels
-      multiple: true
-      options:
-        - "hardware"
-        - "meta"
-        - "test"
-        - "loom"
-    validations:
-      required: true
-  - type: dropdown
-    id: platforms
-    attributes:
-      label: Platforms
-      multiple: true
-      options:
-        - "Windows"
-        - "Linux"
-        - "Android / Quest"
-        - "All"
-    validations:
-      required: true
-  - type: textarea
-    id: log-files
-    attributes:
-      label: Log Files
-      description: Attach logs replicating the issue.
-    validations:
-      required: false
-  - type: textarea
-    id: additional-context
-    attributes:
-      label: Additional Context
-      description: Add any extra details relevant to the issue.
-    validations:
-      required: false
-  - type: textarea
-    id: reporters
-    attributes:
-      label: Reporter Credits
-      description: List usernames of anyone who discovered the bug (including yourself) for credit in release notes.
