@@ -11,6 +11,9 @@ jobs:
   set-priority:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Parse issue form
         id: parse
         uses: issue-ops/parser@v5
